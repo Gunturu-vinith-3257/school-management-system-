@@ -397,41 +397,6 @@ curl "http://localhost:3000/api/listSchools?latitude=42.3601&longitude=-71.0589"
 **Solution:**
 ```bash
 npm install
-```
-
----
-
-## Performance Optimization
-
-- **Connection Pooling**: MySQL connection pool with limit of 10
-- **Indexes**: Database indexes on `latitude` and `longitude` for faster queries
-- **Unique Constraint**: Prevents duplicate school records
-- **Distance Caching**: Can be implemented for frequently accessed data
-
----
-
-## Security Considerations
-
-- Input validation on all endpoints
-- SQL injection prevention using prepared statements
-- CORS can be enabled if needed
-- Environment variables for sensitive data
-- Rate limiting can be added for production
-
----
-
-## Future Enhancements
-
-1. Authentication and Authorization (JWT)
-2. Update and Delete school endpoints
-3. Search by school name or address
-4. Pagination for large result sets
-5. Radius-based filtering (schools within X km)
-6. Caching with Redis
-7. Database query optimization
-8. API rate limiting
-9. Comprehensive logging
-10. Unit and integration tests
 
 ---
 
@@ -448,18 +413,6 @@ For testing, here are some real-world coordinates:
 | Phoenix, AZ | 33.4484 | -112.0742 |
 | Boston, MA | 42.3601 | -71.0589 |
 | San Francisco, CA | 37.7749 | -122.4194 |
-
----
-
-## License
-
-ISC
-
----
-
-## Support
-
-For issues or questions, please check the error messages in the console and refer to the troubleshooting section.
 
 ---
 
