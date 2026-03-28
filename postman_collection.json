@@ -1,0 +1,269 @@
+{
+  "info": {
+    "name": "School Management API",
+    "description": "API collection for School Management System with Add School and List Schools endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Check if the API server is running"
+      }
+    },
+    {
+      "name": "Schools",
+      "item": [
+        {
+          "name": "Add School",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Central High School\",\n  \"address\": \"123 Main Street, New York, NY\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/addSchool",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "addSchool"]
+            },
+            "description": "Add a new school to the database"
+          }
+        },
+        {
+          "name": "Add School - Valid Example 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"West Valley Academy\",\n  \"address\": \"456 Sunset Boulevard, Los Angeles, CA\",\n  \"latitude\": 34.0522,\n  \"longitude\": -118.2437\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/addSchool",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "addSchool"]
+            }
+          }
+        },
+        {
+          "name": "Add School - Missing Name (Error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"123 Main Street\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/addSchool",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "addSchool"]
+            }
+          }
+        },
+        {
+          "name": "Add School - Invalid Latitude (Error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test School\",\n  \"address\": \"123 Main Street\",\n  \"latitude\": 95,\n  \"longitude\": -74.0060\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/addSchool",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "addSchool"]
+            }
+          }
+        },
+        {
+          "name": "Add School - Invalid Longitude (Error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test School\",\n  \"address\": \"123 Main Street\",\n  \"latitude\": 40.7128,\n  \"longitude\": 200\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/addSchool",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "addSchool"]
+            }
+          }
+        },
+        {
+          "name": "List Schools by Location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listSchools?latitude=40.7128&longitude=-74.0060",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listSchools"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "40.7128"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-74.0060"
+                }
+              ]
+            },
+            "description": "Get all schools sorted by proximity to the specified location (New York)"
+          }
+        },
+        {
+          "name": "List Schools - Los Angeles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listSchools?latitude=34.0522&longitude=-118.2437",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listSchools"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "34.0522"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-118.2437"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Schools - Chicago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listSchools?latitude=41.8781&longitude=-87.6298",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listSchools"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "41.8781"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-87.6298"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Schools - Boston",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listSchools?latitude=42.3601&longitude=-71.0589",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listSchools"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "42.3601"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-71.0589"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Schools - Missing Latitude (Error)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listSchools?longitude=-74.0060",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listSchools"],
+              "query": [
+                {
+                  "key": "longitude",
+                  "value": "-74.0060"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Schools - Invalid Latitude (Error)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listSchools?latitude=100&longitude=-74.0060",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listSchools"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "100"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-74.0060"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}

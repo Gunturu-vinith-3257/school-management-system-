@@ -1,0 +1,491 @@
+/**
+ * TEST EXAMPLES FOR SCHOOL MANAGEMENT API
+ * 
+ * This file contains various test examples and usage scenarios
+ * for the School Management API endpoints.
+ * 
+ * Run these tests using a REST client like Postman or cURL.
+ */
+
+// ================================================================
+// 1. HEALTH CHECK
+// ================================================================
+
+GET http://localhost:3000/health
+
+Response: {
+  "status": "OK",
+  "message": "School Management API is running",
+  "timestamp": "2024-03-28T10:30:00.000Z"
+}
+
+
+// ================================================================
+// 2. ADD SCHOOL - SUCCESS CASES
+// ================================================================
+
+// Test 2.1: Add a typical school
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Central High School",
+  "address": "123 Main Street, New York, NY",
+  "latitude": 40.7128,
+  "longitude": -74.0060
+}
+
+Expected Response (201):
+{
+  "success": true,
+  "message": "School added successfully",
+  "schoolId": 6
+}
+
+
+// Test 2.2: Add another school with different location
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "West Valley Academy",
+  "address": "456 Sunset Boulevard, Los Angeles, CA",
+  "latitude": 34.0522,
+  "longitude": -118.2437
+}
+
+Expected Response (201):
+{
+  "success": true,
+  "message": "School added successfully",
+  "schoolId": 7
+}
+
+
+// Test 2.3: Add school with extreme coordinates (South Pole)
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Antarctic Research Center",
+  "address": "South Pole Station",
+  "latitude": -90,
+  "longitude": 0
+}
+
+Expected Response (201): Success
+
+
+// Test 2.4: Add school with extreme coordinates (International Date Line)
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Date Line School",
+  "address": "Kiribati",
+  "latitude": 1.3521,
+  "longitude": 180
+}
+
+Expected Response (201): Success
+
+
+// ================================================================
+// 3. ADD SCHOOL - VALIDATION FAILURE CASES
+// ================================================================
+
+// Test 3.1: Missing name
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "address": "123 Main Street",
+  "latitude": 40.7128,
+  "longitude": -74.0060
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Missing required fields",
+  "requiredFields": ["name", "address", "latitude", "longitude"]
+}
+
+
+// Test 3.2: Empty name string
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "",
+  "address": "123 Main Street",
+  "latitude": 40.7128,
+  "longitude": -74.0060
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": ["School name is required and must be a non-empty string"]
+}
+
+
+// Test 3.3: Name exceeds 255 characters
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "This is a very long school name that exceeds the maximum allowed length of two hundred and fifty five characters and should cause a validation error because it is too long for our database field which has a limit of 255 characters in the VARCHAR definition so this is clearly too much text to be accepted",
+  "address": "123 Main Street",
+  "latitude": 40.7128,
+  "longitude": -74.0060
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": ["School name must not exceed 255 characters"]
+}
+
+
+// Test 3.4: Invalid latitude (too high)
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Test School",
+  "address": "123 Main Street",
+  "latitude": 95,
+  "longitude": -74.0060
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": ["Latitude must be between -90 and 90"]
+}
+
+
+// Test 3.5: Invalid longitude (too high)
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Test School",
+  "address": "123 Main Street",
+  "latitude": 40.7128,
+  "longitude": 200
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": ["Longitude must be between -180 and 180"]
+}
+
+
+// Test 3.6: Non-numeric latitude
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Test School",
+  "address": "123 Main Street",
+  "latitude": "not a number",
+  "longitude": -74.0060
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": ["Latitude must be a valid number"]
+}
+
+
+// Test 3.7: Multiple validation errors
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "",
+  "address": "",
+  "latitude": 150,
+  "longitude": 200
+}
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": [
+    "School name is required and must be a non-empty string",
+    "School address is required and must be a non-empty string",
+    "Latitude must be between -90 and 90",
+    "Longitude must be between -180 and 180"
+  ]
+}
+
+
+// ================================================================
+// 4. LIST SCHOOLS - SUCCESS CASES
+// ================================================================
+
+// Test 4.1: List all schools sorted by proximity to New York
+GET http://localhost:3000/api/listSchools?latitude=40.7128&longitude=-74.0060
+
+Expected Response (200):
+{
+  "success": true,
+  "message": "Schools retrieved successfully",
+  "count": 5,
+  "schools": [
+    {
+      "id": 1,
+      "name": "Central High School",
+      "address": "123 Main St, New York, NY",
+      "latitude": 40.7128,
+      "longitude": -74.0060,
+      "created_at": "2024-03-28T08:00:00.000Z",
+      "updated_at": "2024-03-28T08:00:00.000Z",
+      "distance": 0
+    },
+    {
+      "id": 2,
+      "name": "East Side Academy",
+      "address": "456 Park Ave, New York, NY",
+      "latitude": 40.7689,
+      "longitude": -73.9830,
+      "created_at": "2024-03-28T08:00:00.000Z",
+      "updated_at": "2024-03-28T08:00:00.000Z",
+      "distance": 6.28
+    }
+    // ... more schools sorted by distance
+  ]
+}
+
+
+// Test 4.2: List schools from Los Angeles perspective
+GET http://localhost:3000/api/listSchools?latitude=34.0522&longitude=-118.2437
+
+Expected Response: Schools sorted from LA coordinates
+
+
+// Test 4.3: List schools from middle of ocean (should still work)
+GET http://localhost:3000/api/listSchools?latitude=0&longitude=0
+
+Expected Response: All schools sorted by distance from equator/prime meridian
+
+
+// Test 4.4: List schools from different time zones
+GET http://localhost:3000/api/listSchools?latitude=52.5200&longitude=13.4050
+// Berlin coordinates
+
+Expected Response: Schools sorted by distance from Berlin
+
+
+// ================================================================
+// 5. LIST SCHOOLS - VALIDATION FAILURE CASES
+// ================================================================
+
+// Test 5.1: Missing latitude parameter
+GET http://localhost:3000/api/listSchools?longitude=-74.0060
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Missing required query parameters",
+  "requiredParams": ["latitude", "longitude"],
+  "example": "/listSchools?latitude=40.7128&longitude=-74.0060"
+}
+
+
+// Test 5.2: Missing longitude parameter
+GET http://localhost:3000/api/listSchools?latitude=40.7128
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Missing required query parameters",
+  "requiredParams": ["latitude", "longitude"],
+  "example": "/listSchools?latitude=40.7128&longitude=-74.0060"
+}
+
+
+// Test 5.3: Missing both parameters
+GET http://localhost:3000/api/listSchools
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Missing required query parameters",
+  "requiredParams": ["latitude", "longitude"],
+  "example": "/listSchools?latitude=40.7128&longitude=-74.0060"
+}
+
+
+// Test 5.4: Invalid latitude (too high)
+GET http://localhost:3000/api/listSchools?latitude=100&longitude=-74.0060
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Invalid user coordinates",
+  "errors": ["Latitude must be between -90 and 90"]
+}
+
+
+// Test 5.5: Invalid longitude (too low)
+GET http://localhost:3000/api/listSchools?latitude=40.7128&longitude=-200
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Invalid user coordinates",
+  "errors": ["Longitude must be between -180 and 180"]
+}
+
+
+// Test 5.6: Non-numeric latitude
+GET http://localhost:3000/api/listSchools?latitude=abc&longitude=-74.0060
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Invalid user coordinates",
+  "errors": ["Latitude must be a valid number"]
+}
+
+
+// Test 5.7: Multiple coordinate errors
+GET http://localhost:3000/api/listSchools?latitude=150&longitude=200
+
+Expected Response (400):
+{
+  "success": false,
+  "message": "Invalid user coordinates",
+  "errors": [
+    "Latitude must be between -90 and 90",
+    "Longitude must be between -180 and 180"
+  ]
+}
+
+
+// ================================================================
+// 6. EDGE CASES & BOUNDARY TESTING
+// ================================================================
+
+// Test 6.1: Floating point precision
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Precision Test School",
+  "address": "Somewhere",
+  "latitude": 40.712876543210123,
+  "longitude": -74.006054321098765
+}
+
+Expected Response: Should handle and round appropriately
+
+
+// Test 6.2: List schools with floating point coordinates
+GET http://localhost:3000/api/listSchools?latitude=40.712876543210123&longitude=-74.006054321098765
+
+Expected Response: Should calculate distances accurately
+
+
+// Test 6.3: Duplicate school (same coordinates)
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Central High School",
+  "address": "123 Main Street, New York, NY",
+  "latitude": 40.7128,
+  "longitude": -74.0060
+}
+
+Expected Response: Database unique constraint may prevent this
+
+
+// Test 6.4: Whitespace trimming
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "  School With Spaces  ",
+  "address": "  123 Main Street  ",
+  "latitude": 40.7128,
+  "longitude": -74.0060
+}
+
+Expected Response: Should trim whitespace successfully
+
+
+// ================================================================
+// 6. ERROR HANDLING
+// ================================================================
+
+// Test 7.1: Non-existent endpoint
+GET http://localhost:3000/api/invalidEndpoint
+
+Expected Response (404):
+{
+  "success": false,
+  "message": "Endpoint not found",
+  "path": "/api/invalidEndpoint"
+}
+
+
+// Test 7.2: Invalid JSON body
+POST http://localhost:3000/api/addSchool
+Content-Type: application/json
+
+{
+  "name": "Test School"
+  "address": "123 Main" // Missing comma - invalid JSON
+}
+
+Expected Response (400): Parser error
+
+
+// ================================================================
+// SEQUENCE TESTING SCENARIO
+// ================================================================
+
+// Scenario: Complete workflow
+
+// 1. Add multiple schools
+//    - Add School A at Location 1
+//    - Add School B at Location 2
+//    - Add School C at Location 3
+
+// 2. From Location 1, list schools (should see School A closest)
+//    - GET /listSchools?latitude=40.7128&longitude=-74.0060
+
+// 3. From Location 2, list schools (should see School B closest)
+//    - GET /listSchools?latitude=34.0522&longitude=-118.2437
+
+// 4. From a neutral location, verify distance calculations
+//    - GET /listSchools?latitude=0&longitude=0
+
+// Expected: All schools present, sorted by distance from queried coordinates
+
+
+// ================================================================
+// PERFORMANCE TESTING
+// ================================================================
+
+// You can test performance by:
+// 1. Adding 100+ schools to the database
+// 2. Running listSchools query multiple times
+// 3. Monitoring response times
+// 4. Checking MySQL indexes are being used
+
+Run: EXPLAIN SELECT * FROM schools;
+// Should show index usage for faster queries
